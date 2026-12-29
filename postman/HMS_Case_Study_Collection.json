@@ -1,0 +1,147 @@
+{
+  "info": {
+    "name": "Hospital Management System (HMS) - Complete Case Study",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "patientToken", "value": "" },
+    { "key": "doctorToken", "value": "" },
+    { "key": "patientId", "value": "" },
+    { "key": "doctorId", "value": "" },
+    { "key": "slotId", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "medicalRecordId", "value": "" },
+    { "key": "billId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Patient Registration (AuthService)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:8081/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Rohan Verma\",\n  \"email\": \"rohan.verma@hms.local\",\n  \"password\": \"Patient@123\",\n  \"phone\": \"+91-9876543210\",\n  \"role\": \"PATIENT\",\n  \"dateOfBirth\": \"1994-05-14\",\n  \"gender\": \"MALE\",\n  \"bloodGroup\": \"O+\",\n  \"address\": \"42 MG Road, Bengaluru\",\n  \"allergies\": \"Penicillin\"\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Search Available Doctors (DoctorService)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8083/api/doctors/available?specialization=Cardio"
+      }
+    },
+    {
+      "name": "3. List Departments (DoctorService)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8083/api/departments?activeOnly=true"
+      }
+    },
+    {
+      "name": "4. Book Appointment (AppointmentService)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{patientToken}}" }
+        ],
+        "url": "http://localhost:8084/api/appointments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": {{patientId}},\n  \"doctorId\": {{doctorId}},\n  \"availabilitySlotId\": {{slotId}},\n  \"reasonForVisit\": \"Routine cardiac checkup\",\n  \"symptoms\": \"Mild fatigue\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Doctor Login (AuthService)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:8081/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ananya.rao@hms.local\",\n  \"password\": \"Doctor@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "6. Create Electronic Medical Record (MedicalRecordService)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{doctorToken}}" }
+        ],
+        "url": "http://localhost:8085/api/medical-records",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": {{patientId}},\n  \"doctorId\": {{doctorId}},\n  \"appointmentId\": {{appointmentId}},\n  \"chiefComplaint\": \"Mild chest tightness\",\n  \"symptoms\": \"Exertional fatigue\",\n  \"diagnosis\": \"Mild essential hypertension\",\n  \"vitalSigns\": \"BP 138/88 mmHg, HR 78 bpm, SpO2 99%\",\n  \"treatmentPlan\": \"Low-sodium diet and antihypertensive therapy\"\n}"
+        }
+      }
+    },
+    {
+      "name": "7. Issue Prescription (MedicalRecordService)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{doctorToken}}" }
+        ],
+        "url": "http://localhost:8085/api/prescriptions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"medicalRecordId\": {{medicalRecordId}},\n  \"appointmentId\": {{appointmentId}},\n  \"patientId\": {{patientId}},\n  \"patientEmail\": \"rohan.verma@hms.local\",\n  \"doctorId\": {{doctorId}},\n  \"doctorName\": \"Dr. Ananya Rao\",\n  \"diagnosisSummary\": \"Mild essential hypertension\",\n  \"generalInstructions\": \"Take after breakfast\",\n  \"items\": [\n    {\n      \"medicationName\": \"Amlodipine\",\n      \"dosage\": \"5 mg\",\n      \"frequency\": \"Once daily\",\n      \"durationDays\": 30,\n      \"route\": \"ORAL\",\n      \"quantity\": 30\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "8. Complete Appointment -> Auto-Generate Bill (AppointmentService)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{doctorToken}}" }
+        ],
+        "url": "http://localhost:8084/api/appointments/{{appointmentId}}/complete",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"consultationNotes\": \"Consultation completed and prescription issued.\" }"
+        }
+      }
+    },
+    {
+      "name": "9. Pay Invoice (BillingService)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{patientToken}}" }
+        ],
+        "url": "http://localhost:8086/api/bills/{{billId}}/payments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 800.00,\n  \"paymentMethod\": \"UPI\",\n  \"notes\": \"Paid after consultation\"\n}"
+        }
+      }
+    },
+    {
+      "name": "10. View Patient Notifications (NotificationService)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+        "url": "http://localhost:8087/api/notifications/patient/{{patientId}}"
+      }
+    },
+    {
+      "name": "11. View Unified Patient History (PatientService)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+        "url": "http://localhost:8082/api/patients/{{patientId}}/history"
+      }
+    }
+  ]
+}
